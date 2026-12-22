@@ -1,0 +1,38 @@
+[
+  {
+    "id": "first-star",
+    "title": "The first star",
+    "hash": "1da177e4c3f4",
+    "body": "Git did not exist until April 2005, so the kernel's git history opens with one commit that imports the whole tree at once: {files:,} files and {added:,} lines. Every other star in this galaxy formed after it, further out."
+  },
+  {
+    "id": "kvm",
+    "title": "The kernel learns to host other machines",
+    "hash": "6aa8b732ca01",
+    "body": "KVM arrives as {added:,} lines in {files} files and ships in 2.6.20. With it Linux itself becomes a hypervisor, the foundation much of the cloud was later built on."
+  },
+  {
+    "id": "bkl",
+    "title": "BKL: That's all, folks",
+    "hash": "4ba8216cd905",
+    "body": "The Big Kernel Lock was one lock around the whole kernel, a shortcut from the first days of multiprocessor Linux. Untangling it took years. This commit deletes what was left: {removed} lines gone, {added} added."
+  },
+  {
+    "id": "io-uring",
+    "title": "A new way to do I/O",
+    "hash": "2b188cc1bb85",
+    "body": "io_uring starts as a single file of 1,255 lines in the filesystems arm and ships in 5.1. It grew fast enough to be moved into a top-level directory of its own."
+  },
+  {
+    "id": "rust",
+    "title": "Rust enters the kernel",
+    "first_in": "rust/",
+    "body": "The first commit to put a file under rust/: {added} lines of C helpers, released in 6.1. After three decades of C and assembly the kernel has a second language, and a new arm begins to form at the rim."
+  },
+  {
+    "id": "today",
+    "title": "The rim",
+    "head": true,
+    "body": "The newest commit in this dataset. Out here a new star forms every few minutes, and the next release ring is already on its way."
+  }
+]

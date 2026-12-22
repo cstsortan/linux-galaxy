@@ -1,0 +1,183 @@
+/* Linux as a galaxy.
+   Two voices: Old Standard, the face of nineteenth-century star catalogues, for names and prose;
+   Commit Mono for anything git would print. The galaxy is the only loud thing on the page. */
+
+@font-face {
+  font-family: "Old Standard TT"; font-display: swap;
+  src: url(fonts/old-standard-tt-latin-400-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Old Standard TT"; font-display: swap;
+  src: url(fonts/old-standard-tt-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Old Standard TT"; font-style: italic; font-display: swap;
+  src: url(fonts/old-standard-tt-latin-400-italic.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Old Standard TT"; font-style: italic; font-display: swap;
+  src: url(fonts/old-standard-tt-latin-ext-400-italic.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Commit Mono"; font-display: swap;
+  src: url(fonts/commit-mono-latin-400-normal.woff2) format("woff2");
+}
+
+:root {
+  --ivory: #efe7d3;
+  --ash: #a39fae;
+  --ice: #8fccf2;
+  --rule: rgba(239, 231, 211, .2);
+  --plate: rgba(3, 4, 11, .74);
+  --pad: clamp(14px, 2.2vw, 30px);
+  --serif: "Old Standard TT", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: "Commit Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --timeline: 74px;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }
+body { color: var(--ivory); font: 13px/1.5 var(--mono); -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul, dl, dd, pre { margin: 0; padding: 0; }
+ul { list-style: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+/* Interface fades in once the opening shot has made its point. */
+.ui { position: fixed; z-index: 2; transition: opacity 1.2s ease; }
+.booting .ui, .intro .ui:not(#timeline) { opacity: 0; pointer-events: none; }
+.plate { background: var(--plate); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--rule); padding: 18px 20px 20px; }
+
+button, a, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.actions button, .actions a, .switches button, #tour-start, #help button {
+  border: 1px solid var(--rule); padding: 5px 11px 6px; text-decoration: none; line-height: 1.4;
+  transition: border-color .15s, background .15s;
+}
+.actions button:hover, .actions a:hover, .switches button:hover, #tour-start:hover, #help button:hover { border-color: var(--ivory); background: rgba(239, 231, 211, .08); }
+button:disabled { opacity: .35; cursor: default; }
+a:not([href]) { opacity: .35; pointer-events: none; }
+
+/* Opening title card: set low and left, so the first star has the centre of the screen to itself. */
+#intro { position: fixed; z-index: 3; left: calc(var(--pad) * 2); bottom: calc(var(--timeline) + 9vh); right: var(--pad); pointer-events: none; transition: opacity 1.6s ease; }
+#intro.gone { opacity: 0; }
+#intro h1 { font: 400 clamp(56px, 11.5vw, 168px)/.9 var(--serif); letter-spacing: -.025em; }
+#intro p { font: italic 400 clamp(18px, 1.9vw, 24px)/1.4 var(--serif); margin-top: 1.1em; max-width: 30em; }
+#intro #status { font: 12px/1.5 var(--mono); color: var(--ash); margin-top: 2em; min-height: 1.5em; }
+
+#masthead { top: var(--pad); left: var(--pad); pointer-events: none; text-shadow: 0 0 12px #000, 0 0 3px #000; }
+#masthead .title { font: 400 27px/1.1 var(--serif); letter-spacing: -.01em; }
+#tagline { color: var(--ash); font-size: 12px; margin-top: 5px; max-width: 46ch; }
+
+#finder { top: var(--pad); right: var(--pad); width: min(330px, calc(100vw - 2 * var(--pad))); }
+#q { width: 100%; background: var(--plate); border: 0; border-bottom: 1px solid var(--rule); padding: 9px 12px 8px; font: italic 19px/1.3 var(--serif); border-radius: 0; -webkit-appearance: none; appearance: none; }
+#q::placeholder { color: var(--ash); opacity: 1; }
+#q:focus { outline: none; border-bottom-color: var(--ivory); }
+#q::-webkit-search-cancel-button { -webkit-appearance: none; }
+#hits { background: rgba(3, 4, 11, .92); max-height: 60vh; overflow: auto; }
+#hits li { display: flex; justify-content: space-between; gap: 16px; padding: 7px 12px; cursor: pointer; font: 17px/1.35 var(--serif); }
+#hits li span { font: 12px/1.9 var(--mono); color: var(--ash); white-space: nowrap; }
+#hits li[aria-selected="true"], #hits li[role="option"]:hover { background: rgba(239, 231, 211, .12); }
+#hits li.none { cursor: default; font-style: italic; color: var(--ash); }
+
+#developer { top: calc(var(--pad) + 62px); right: var(--pad); width: min(330px, calc(100vw - 2 * var(--pad))); }
+#dev-name { font: italic 400 36px/1.08 var(--serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+#dev-summary { margin-top: 12px; }
+#dev-where { color: var(--ash); }
+.kinds { display: flex; height: 5px; margin: 14px 0 12px; gap: 2px; }
+.kinds i { min-width: 2px; }
+
+#commit, #tour { left: var(--pad); bottom: calc(var(--timeline) + var(--pad)); width: min(560px, calc(100vw - 2 * var(--pad))); }
+.touring #commit { left: auto; right: var(--pad); bottom: auto; top: calc(var(--pad) + 62px); width: min(480px, calc(100vw - 2 * var(--pad))); }
+#commit-text { font: 13px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 22px; }
+#commit-text .dim { color: var(--ash); }
+#commit-text .subject { color: #fff; }
+.close { position: absolute; top: 8px; right: 10px; width: 28px; height: 28px; font-size: 20px; line-height: 1; color: var(--ash); }
+.close:hover { color: var(--ivory); }
+
+#tour-when { color: var(--ash); font-size: 12px; }
+#tour-title { font: 400 32px/1.1 var(--serif); letter-spacing: -.01em; margin: 6px 0 12px; }
+#tour-body { font: 18px/1.5 var(--serif); max-width: 34em; }
+#tour-commit { margin-top: 12px; color: var(--ash); }
+#tour-commit button { text-decoration: underline; text-underline-offset: 3px; color: var(--ivory); }
+
+#legend { right: var(--pad); bottom: calc(var(--timeline) + var(--pad)); text-align: right; text-shadow: 0 0 8px #000, 0 0 2px #000; }
+.touring #legend-keys { display: none; }
+#legend-keys { display: grid; gap: 2px; justify-content: end; margin-bottom: 12px; color: var(--ash); font-size: 12px; }
+#legend-keys li { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+#legend-keys i { width: 7px; height: 7px; border-radius: 50%; order: 2; box-shadow: 0 0 8px currentColor; }
+.switches { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 330px; font-size: 12px; }
+.switches button { background: var(--plate); }
+[aria-pressed]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border: 1px solid currentColor; }
+[aria-pressed="true"]::before { background: currentColor; }
+
+/* Timeline: commits per month as the scrubber itself. */
+#timeline { left: 0; right: 0; bottom: 0; height: var(--timeline); display: grid; grid-template-columns: auto minmax(11.5rem, auto) 1fr auto; align-items: center; gap: 16px; padding: 0 var(--pad) env(safe-area-inset-bottom); background: linear-gradient(to top, rgba(0, 0, 0, .88) 55%, rgba(0, 0, 0, 0)); }
+#play { width: 36px; height: 36px; border: 1px solid var(--rule); display: grid; place-items: center; }
+#play:hover { border-color: var(--ivory); }
+#date { font: 400 23px/1 var(--serif); white-space: nowrap; font-variant-numeric: lining-nums; }
+#track { position: relative; height: 54px; }
+#spark { width: 100%; height: 100%; display: block; cursor: ew-resize; touch-action: none; }
+#moments button { position: absolute; bottom: 9px; width: 9px; height: 9px; margin-left: -4.5px; transform: rotate(45deg); background: #000; border: 1px solid var(--ivory); }
+#moments button:hover, #moments button:focus-visible { background: var(--ivory); }
+#moments button::after { content: ""; position: absolute; inset: -8px; } /* a touch target bigger than the diamond */
+#tour-start { white-space: nowrap; background: var(--plate); }
+
+/* Names in the sky. */
+#labels, #reticle, #hover { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; }
+#labels span { position: absolute; left: 0; top: 0; white-space: nowrap; transition: opacity .5s; will-change: transform; text-shadow: 0 0 10px #000, 0 0 4px #000, 0 0 2px #000; }
+#labels .arm { font: italic 17px/1 var(--serif); opacity: .82; }
+#labels .ring { font: 10px/1 var(--mono); color: var(--ice); opacity: .8; }
+#reticle { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1px solid var(--ivory); border-radius: 50%; }
+#reticle::before, #reticle::after { content: ""; position: absolute; background: var(--ivory); }
+#reticle::before { left: 50%; top: -7px; bottom: -7px; width: 1px; mask: linear-gradient(#000 0 7px, transparent 7px calc(100% - 7px), #000 calc(100% - 7px)); }
+#reticle::after { top: 50%; left: -7px; right: -7px; height: 1px; mask: linear-gradient(to right, #000 0 7px, transparent 7px calc(100% - 7px), #000 calc(100% - 7px)); }
+#hover { background: rgba(3, 4, 11, .86); padding: 4px 9px; font-size: 12px; white-space: nowrap; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+
+#help { width: min(470px, calc(100vw - 2 * var(--pad))); background: rgba(3, 4, 11, .94); color: var(--ivory); border: 0; border-top: 1px solid var(--rule); padding: 26px 28px; }
+#help::backdrop { background: rgba(0, 0, 0, .55); }
+#help h2 { font: 400 30px/1.1 var(--serif); margin-bottom: 16px; }
+#help dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 20px; }
+#help dt { white-space: nowrap; }
+#help dd { color: var(--ash); }
+kbd { font: inherit; border: 1px solid var(--rule); padding: 0 5px 1px; }
+#about { color: var(--ash); margin: 18px 0 20px; font-size: 12px; }
+
+#fail { position: fixed; inset: 0; z-index: 5; display: grid; place-content: center; padding: var(--pad); text-align: left; background: #000; }
+#fail h1 { font: 400 clamp(32px, 5vw, 60px)/1.05 var(--serif); margin-bottom: 18px; max-width: 16em; }
+#fail p { max-width: 60ch; color: var(--ash); font-size: 14px; }
+#fail code { color: var(--ivory); border: 1px solid var(--rule); padding: 1px 6px; }
+#fps { position: fixed; left: var(--pad); top: 50%; z-index: 4; color: var(--ash); font-size: 11px; }
+
+@media (max-width: 760px) {
+  :root { --timeline: 104px; }
+  #masthead .title { font-size: 21px; }
+  #tagline { font-size: 11px; max-width: none; }
+  #finder { top: calc(var(--pad) + 64px); width: auto; left: var(--pad); }
+  #developer, #commit, #tour, .touring #commit { top: auto; left: var(--pad); right: var(--pad); bottom: calc(var(--timeline) + 10px); width: auto; max-height: 44vh; overflow: auto; }
+  body:has(#commit:not([hidden])) #developer, body:has(#commit:not([hidden])) #tour { display: none; }
+  body:has(.plate:not([hidden])) #legend { display: none; }
+  #dev-name { font-size: 28px; }
+  #tour-title { font-size: 25px; }
+  #tour-body { font-size: 16px; }
+  #legend-keys { display: none; }
+  #legend { bottom: calc(var(--timeline) + 10px); left: var(--pad); }
+  .switches { max-width: none; }
+  #timeline { grid-template-columns: auto 1fr auto; grid-template-rows: 40px 54px; gap: 4px 12px; align-content: end; }
+  #track { grid-column: 1 / -1; grid-row: 2; }
+  #date { font-size: 20px; }
+  #intro { left: var(--pad); bottom: calc(var(--timeline) + 5vh); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui, #intro, #labels span { transition: none; }
+}

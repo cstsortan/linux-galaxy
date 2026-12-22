@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Linux as a galaxy</title>
+  <meta name="description" content="Every commit to the Linux kernel since 2005 as a star you can fly through.">
+  <meta name="theme-color" content="#02030a">
+  <link rel="preload" href="fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="booting">
+  <canvas id="sky" aria-label="The Linux kernel's commit history drawn as a spiral galaxy" tabindex="-1"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="reticle" aria-hidden="true"></div>
+  <div id="hover" aria-hidden="true"></div>
+
+  <div id="intro">
+    <h1>Linux<br>as a galaxy</h1>
+    <p>Every commit to the kernel is a star.<br>Time runs outward from the core.</p>
+    <p id="status" role="status">Opening the catalogue</p>
+  </div>
+
+  <header id="masthead" class="ui">
+    <p class="title">Linux as a galaxy</p>
+    <p id="tagline"></p>
+  </header>
+
+  <form id="finder" class="ui" role="search" autocomplete="off">
+    <label for="q" class="sr">Find a developer</label>
+    <input id="q" type="search" placeholder="Find a developer" spellcheck="false"
+           role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list">
+    <ul id="hits" role="listbox" aria-label="Developers" hidden></ul>
+  </form>
+
+  <aside id="developer" class="ui plate" aria-live="polite" hidden>
+    <h2 id="dev-name"></h2>
+    <p id="dev-summary"></p>
+    <div id="dev-kinds" class="kinds" role="img"></div>
+    <p id="dev-where"></p>
+    <div class="actions">
+      <button type="button" id="dev-first">First commit</button>
+      <button type="button" id="dev-last">Latest commit</button>
+      <button type="button" id="dev-link">Copy link</button>
+      <button type="button" id="dev-clear">Clear</button>
+    </div>
+  </aside>
+
+  <aside id="commit" class="ui plate" aria-live="polite" hidden>
+    <button type="button" class="close" id="commit-close" aria-label="Close commit">×</button>
+    <pre id="commit-text"></pre>
+    <div class="actions">
+      <a id="commit-link" target="_blank" rel="noopener">Open on git.kernel.org</a>
+      <button type="button" id="commit-author">Show this developer's constellation</button>
+      <button type="button" id="commit-fly">Fly to this star</button>
+    </div>
+  </aside>
+
+  <section id="tour" class="ui plate" aria-live="polite" hidden>
+    <p id="tour-when"></p>
+    <h2 id="tour-title"></h2>
+    <p id="tour-body"></p>
+    <p id="tour-commit"></p>
+    <div class="actions">
+      <button type="button" id="tour-prev">Previous</button>
+      <button type="button" id="tour-next">Next moment</button>
+      <button type="button" id="tour-end">Leave the tour</button>
+    </div>
+  </section>
+
+  <div id="legend" class="ui">
+    <ul id="legend-keys"></ul>
+    <div class="switches">
+      <button type="button" id="colour" aria-pressed="false">Colour by subsystem</button>
+      <button type="button" id="rings" aria-pressed="true">Release rings</button>
+      <button type="button" id="home">Whole galaxy</button>
+      <button type="button" id="help-open">Controls</button>
+    </div>
+  </div>
+
+  <footer id="timeline" class="ui">
+    <button type="button" id="play" aria-label="Play history from here">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path id="play-icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+    </button>
+    <output id="date" for="spark"></output>
+    <div id="track">
+      <canvas id="spark" role="slider" tabindex="0" aria-label="Moment in history" aria-valuemin="0" aria-valuemax="1000"></canvas>
+      <div id="moments"></div>
+    </div>
+    <button type="button" id="tour-start">Take the tour</button>
+  </footer>
+
+  <dialog id="help">
+    <h2>Flying</h2>
+    <dl>
+      <dt>Drag</dt><dd>Look around</dd>
+      <dt>Scroll or pinch</dt><dd>Fly toward the pointer, or away from it</dd>
+      <dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Fly forward, left, back, right</dd>
+      <dt><kbd>E</kbd> <kbd>Q</kbd></dt><dd>Rise and sink</dd>
+      <dt><kbd>Shift</kbd></dt><dd>Fly faster</dd>
+      <dt>Click a star</dt><dd>Read its commit</dd>
+      <dt>Two fingers</dt><dd>Slide sideways on a touch screen</dd>
+    </dl>
+    <p id="about"></p>
+    <form method="dialog"><button>Back to the galaxy</button></form>
+  </dialog>
+
+  <div id="fail" hidden>
+    <h1 id="fail-title"></h1>
+    <p id="fail-body"></p>
+  </div>
+  <div id="fps" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
