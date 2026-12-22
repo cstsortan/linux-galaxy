@@ -11,6 +11,8 @@ const PLAY_SECONDS = 50;   // the whole history, at the play button's pace
 const INTRO_SECONDS = 15;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const num = (n) => n.toLocaleString('en-US');
+// Counts an action by name with the visit counter loaded in index.html. Nothing happens if that script was blocked.
+const track = (name) => window.umami?.track(name);
 const date = (ts, opts) => new Date(ts * 1000).toLocaleDateString('en-GB', { timeZone: 'UTC', ...opts });
 const monthYear = (ts) => date(ts, { month: 'long', year: 'numeric' });
 const fullDate = (ts) => date(ts, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -85,6 +87,7 @@ function start(index, authors, canvas, renderer) {
     state.clock = null;
     if (!state.playing && state.now >= galaxy.t1) setNow(galaxy.t0);
     setPlaying(!state.playing);
+    if (state.playing) track('play-pressed');
   };
 
   // ---- overview and intro -----------------------------------------------------------------
@@ -174,7 +177,7 @@ function start(index, authors, canvas, renderer) {
   $('commit-author').onclick = () => { if (state.star >= 0) selectAuthor(galaxy.author[state.star]); };
   camera.onClick = (e) => {
     const rect = canvas.getBoundingClientRect(), i = pick(e.clientX - rect.left, e.clientY - rect.top);
-    if (i >= 0) inspect(i); else closeCommit();
+    if (i >= 0) { inspect(i); track('star-clicked'); } else closeCommit();
   };
   canvas.addEventListener('dblclick', (e) => {
     const rect = canvas.getBoundingClientRect(), i = pick(e.clientX - rect.left, e.clientY - rect.top);
@@ -304,6 +307,7 @@ function start(index, authors, canvas, renderer) {
     q.blur();
     endIntro();
     selectAuthor(id);
+    track('developer-searched'); // the name of the event only, never who was looked for
   }
   q.addEventListener('input', showHits);
   q.addEventListener('focus', () => { if (q.value) showHits(); });

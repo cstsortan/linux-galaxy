@@ -157,6 +157,19 @@ mailmapped author name (`%aN`) and no email field. Two leaks remain possible and
 
 Commit message bodies (where `Signed-off-by:` lines live) are not read at all.
 
+### Visit counting
+
+The public site counts visits with [Umami](https://umami.is) running on the author's own server.
+The script sets no cookies and stores nothing in the browser. Each report carries the page address
+without its `#dev=Name` part, the page title, the referrer, the browser language and the screen
+size; the server also sees what any web server sees, the IP address and the browser's user agent.
+Four actions are counted by name only (tour started, play pressed, developer searched, star
+clicked), never who was searched for or which star was clicked.
+
+Reports are sent only from `linux-galaxy.tsortanidis.app`. A copy you run or host yourself still
+loads the script but reports nothing; to leave it out, delete the `<script>` tag in the head of
+`site/index.html`. The site works the same when the script is blocked.
+
 ## How it works
 
 ### Preprocessing (`scripts/build_data.py`)

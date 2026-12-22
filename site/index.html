@@ -8,6 +8,11 @@
   <meta name="theme-color" content="#02030a">
   <link rel="preload" href="fonts/old-standard-tt-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <!-- Counts visits: Umami on the author's own server, no cookies. It reports only from the public site
+       (data-domains) and never sends the #dev=Name part of an address (data-exclude-hash). It is async, not
+       defer: a deferred script runs before js/main.js, so a slow counter would hold the whole page back. -->
+  <script async src="https://umami-837106632898.us-central1.run.app/app.js" data-website-id="ed465d87-bb75-42be-a787-9b62b4f3b690"
+    data-domains="linux-galaxy.tsortanidis.app" data-exclude-hash="true"></script>
 </head>
 <body class="booting">
   <canvas id="sky" aria-label="The Linux kernel's commit history drawn as a spiral galaxy" tabindex="-1"></canvas>
@@ -87,7 +92,7 @@
       <canvas id="spark" role="slider" tabindex="0" aria-label="Moment in history" aria-valuemin="0" aria-valuemax="1000"></canvas>
       <div id="moments"></div>
     </div>
-    <button type="button" id="tour-start">Take the tour</button>
+    <button type="button" id="tour-start" data-umami-event="tour-started">Take the tour</button>
   </footer>
 
   <dialog id="help">
