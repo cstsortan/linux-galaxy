@@ -105,6 +105,7 @@ function start(index, authors, canvas, renderer) {
   // ---- picking ----------------------------------------------------------------------------
   // Nearest visible star to a point of the viewport. Brute force over the visible range:
   // a few milliseconds for 1.5 million stars, and only run on click or when the pointer rests.
+  const dirName = (d) => ({ '(top level)': 'the top level of the tree', '(empty)': 'no files' }[d.name] ?? d.name);
   function pick(x, y) {
     const m = camera.viewProj, f = galaxy.f32, n = galaxy.countAt(state.now);
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -131,7 +132,7 @@ function start(index, authors, canvas, renderer) {
   // ---- commit inspector -------------------------------------------------------------------
   const where = (i) => {
     const d = index.dirs[galaxy.dir[i]];
-    return galaxy.flags[i] & FLAG_MERGE ? 'a merge, in the disc between the arms' : `${d.name}, in the ${arms[d.arm].name} arm`;
+    return galaxy.flags[i] & FLAG_MERGE ? 'a merge, in the disc between the arms' : `${dirName(d)}, in the ${arms[d.arm].name} arm`;
   };
   function shortstat(d) {
     if (!d.files) return 'No changes of its own';
@@ -239,8 +240,8 @@ function start(index, authors, canvas, renderer) {
     const name = authors.names[id], first = galaxy.ts[mine[0]], last = galaxy.ts[mine[mine.length - 1]];
     $('dev-name').textContent = name;
     $('dev-summary').textContent = `${plural(mine.length, 'commit')}, ${monthYear(first) === monthYear(last) ? 'in ' + monthYear(first) : `from ${monthYear(first)} to ${monthYear(last)}`}. `
-      + `The ${ordinal(id + 1)} most of ${num(stats.authors)} developers.`;
-    const top = [...dirs].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d]) => index.dirs[d].name);
+      + (id ? `The ${ordinal(id + 1)} most of ${num(stats.authors)} developers.` : `More than any other of ${num(stats.authors)} developers.`);
+    const top = [...dirs].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d]) => dirName(index.dirs[d]));
     $('dev-where').textContent = top.length ? `Mostly in ${top.length > 1 ? top.slice(0, -1).join(', ') + ' and ' : ''}${top.at(-1)}.` : 'Merges only.';
     const counts = [...KIND_ORDER.map((k) => kinds[k]), merges];
     $('dev-kinds').replaceChildren(...counts.map((n, k) => el('i', { style: `flex:${n};background:${KIND_KEYS[k][1]}`, hidden: !n })));
@@ -331,7 +332,7 @@ function start(index, authors, canvas, renderer) {
     // Stand just outside the star and above it, looking back over it toward the core.
     camera.flyTo([p[0] + out[0] * d * 0.85, p[1] + d * 0.5, p[2] + out[2] * d * 0.85],
       [p[0] - out[0] * d * 0.3, p[1], p[2] - out[2] * d * 0.3], 5.5);
-    moveClock(s.t, 5.5);
+    moveClock(s.t + (s.linger ?? 0), 5.5); // linger: seconds past the commit, to let what followed it appear
     $('tour-when').textContent = `${fullDate(s.t)}. Moment ${k + 1} of ${stops.length}`;
     $('tour-title').textContent = s.title;
     $('tour-body').textContent = s.body;
@@ -437,14 +438,24 @@ function start(index, authors, canvas, renderer) {
   const labels = $('labels');
   const armLabels = arms.map((a, i) => (a.id === 'merge' || !a.n ? null : labels.appendChild(el('span', { className: 'arm' }, a.name))));
   const ringLabels = galaxy.rings.map((r) => (r.major || r.v === 'v2.6.12' ? labels.appendChild(el('span', { className: 'ring' }, r.v.slice(1))) : null));
-  const scratch = [0, 0, 0];
+  const scratch = [0, 0, 0], boxes = [], chrome = ['masthead', 'finder', 'developer', 'commit', 'tour', 'legend', 'timeline'].map($);
   function place(node, p, visible) {
     const s = camera.project(p, scratch);
-    const on = visible && s[2] > 1 && s[0] > -80 && s[0] < canvas.clientWidth + 80 && s[1] > -30 && s[1] < canvas.clientHeight + 30;
+    let on = visible && s[2] > 1 && s[0] > -80 && s[0] < canvas.clientWidth + 80 && s[1] > -30 && s[1] < canvas.clientHeight + 30;
+    if (on) { // a label gives way to one placed before it
+      const x = s[0], y = s[1], w = node.offsetWidth / 2 + 5, h = node.offsetHeight / 2 + 2;
+      on = !boxes.some((b) => Math.abs(b[0] - x) < b[2] + w && Math.abs(b[1] - y) < b[3] + h);
+      if (on) boxes.push([x, y, w, h]);
+    }
     node.style.opacity = on ? '' : '0';
     if (on) node.style.transform = `translate(${s[0].toFixed(1)}px, ${s[1].toFixed(1)}px) translate(-50%, -50%)`;
   }
   function drawLabels() {
+    boxes.length = 0;
+    for (const node of chrome) { // labels give way to the panels too
+      const r = node.getBoundingClientRect();
+      if (r.width) boxes.push([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2]);
+    }
     const rim = galaxy.t0 + (state.now - galaxy.t0) * 0.93, wide = galaxy.radius(state.now) > 140 && !state.intro;
     armLabels.forEach((node, i) => node && place(node, galaxy.armPoint(i, rim, 16), wide && armStart[i] && armStart[i] < rim));
     ringLabels.forEach((node, k) => {
@@ -461,6 +472,7 @@ function start(index, authors, canvas, renderer) {
 
   // ---- frame ------------------------------------------------------------------------------
   let last = performance.now(), slow = 0, frames = 0, fpsAt = last, fps = 0;
+  const narrow = matchMedia('(max-width: 760px)'), plates = ['commit', 'tour', 'developer'].map($);
   function frame(ms) {
     const raw = (ms - last) / 1000, dt = Math.min(0.05, raw);
     last = ms;
@@ -475,6 +487,13 @@ function start(index, authors, canvas, renderer) {
       if (state.now >= galaxy.t1) setPlaying(false);
     }
     camera.update(dt);
+    // On a narrow screen a panel covers the lower half: slide the picture up so its subject stays in view.
+    let lift = 0;
+    if (narrow.matches) {
+      const top = plates.map((p) => p.getBoundingClientRect()).find((r) => r.height)?.top;
+      if (top) lift = Math.max(0, 1 - (top + $('finder').getBoundingClientRect().bottom) / canvas.clientHeight);
+    }
+    camera.shift += (lift - camera.shift) * Math.min(1, dt * 4);
 
     const dpr = Math.min(devicePixelRatio || 1, 2) * state.scale;
     const w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));

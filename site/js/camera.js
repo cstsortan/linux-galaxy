@@ -7,7 +7,6 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = (a) => Math.hypot(a[0], a[1], a[2]);
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-const turn = (a, b) => a + ((((b - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); // b, nearest to a
 
 export class Camera {
   constructor(el, { reducedMotion = false } = {}) {
@@ -25,6 +24,7 @@ export class Camera {
     this.onUser = () => {};     // the person took the controls
     this.onClick = () => {};    // a press that did not turn into a drag
     this.viewProj = new Float32Array(16);
+    this.shift = 0;             // slides the picture up, in half-viewport heights, to clear a panel below
     this.bind();
   }
 
@@ -37,7 +37,7 @@ export class Camera {
   // Direction through a point of the viewport, in CSS pixels.
   ray(x, y) {
     const { f, r, u } = this.basis(), w = this.el.clientWidth, h = this.el.clientHeight, t = this.tanHalf;
-    const d = add(add(f, r, (2 * x / w - 1) * t * w / h), u, (1 - 2 * y / h) * t);
+    const d = add(add(f, r, (2 * x / w - 1) * t * w / h), u, (1 - 2 * y / h - this.shift) * t);
     const l = len(d);
     return [d[0] / l, d[1] / l, d[2] / l];
   }
@@ -52,9 +52,9 @@ export class Camera {
     const dot = (v) => -(v[0] * p[0] + v[1] * p[1] + v[2] * p[2]);
     // proj * view, column-major; clip.w is distance along the view direction.
     for (let c = 0; c < 3; c++) {
-      m[c * 4] = fx * r[c]; m[c * 4 + 1] = fy * u[c]; m[c * 4 + 2] = -a * f[c]; m[c * 4 + 3] = f[c];
+      m[c * 4] = fx * r[c]; m[c * 4 + 1] = fy * u[c] + this.shift * f[c]; m[c * 4 + 2] = -a * f[c]; m[c * 4 + 3] = f[c];
     }
-    m[12] = fx * dot(r); m[13] = fy * dot(u); m[14] = -a * dot(f) + b; m[15] = dot(f);
+    m[12] = fx * dot(r); m[13] = fy * dot(u) + this.shift * dot(f); m[14] = -a * dot(f) + b; m[15] = dot(f);
     return { f, r, u };
   }
   // World point -> CSS pixels and depth; depth <= 0 is behind the camera.
@@ -66,18 +66,24 @@ export class Camera {
     return out;
   }
 
-  // Eased flight to a pose that looks at `target` from `pos`. A long hop lifts off the disc on the way.
+  // What the camera is looking at: where the view ray meets the disc, or a point some way ahead.
+  focus() {
+    const { f } = this.basis(), p = this.pos;
+    const reach = f[1] * p[1] < 0 ? Math.min(3000, -p[1] / f[1]) : 300;
+    return add(p, f, reach);
+  }
+  // Eased flight to a pose that looks at `target` from `pos`. The gaze slides from the current
+  // focus to the target, so the subject stays framed; a long hop lifts off the disc on the way.
   flyTo(pos, target, seconds = 4) {
-    const to = { pos, ...Camera.aim(pos, target) };
     this.orbit = null;
     this.vel = [0, 0, 0];
     this.push = [0, 0, 0];
     if (this.reducedMotion || seconds <= 0) {
-      Object.assign(this, { pos: [...pos], yaw: to.yaw, pitch: to.pitch, flight: null });
+      Object.assign(this, { pos: [...pos], flight: null }, Camera.aim(pos, target));
       return;
     }
     const lift = Math.min(260, len(sub(pos, this.pos)) * 0.18);
-    this.flight = { from: { pos: [...this.pos], yaw: this.yaw, pitch: this.pitch }, to, t: 0, seconds, lift };
+    this.flight = { from: [...this.pos], look: this.focus(), to: pos, target, t: 0, seconds, lift };
   }
   startOrbit(radius, height, speed = 0.02) {
     this.orbit = { radius, height, speed, angle: Math.atan2(this.pos[0], this.pos[2]) };
@@ -92,10 +98,9 @@ export class Camera {
       const fl = this.flight;
       fl.t = Math.min(1, fl.t + dt / fl.seconds);
       const k = ease(fl.t);
-      this.pos = fl.from.pos.map((v, i) => lerp(v, fl.to.pos[i], k));
+      this.pos = fl.from.map((v, i) => lerp(v, fl.to[i], k));
       this.pos[1] += Math.sin(Math.PI * k) * fl.lift;
-      this.yaw = lerp(fl.from.yaw, turn(fl.from.yaw, fl.to.yaw), k);
-      this.pitch = lerp(fl.from.pitch, fl.to.pitch, k);
+      Object.assign(this, Camera.aim(this.pos, fl.look.map((v, i) => lerp(v, fl.target[i], k))));
       if (fl.t >= 1) this.flight = null;
       return;
     }

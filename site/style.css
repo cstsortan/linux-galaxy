@@ -162,6 +162,7 @@ kbd { font: inherit; border: 1px solid var(--rule); padding: 0 5px 1px; }
   :root { --timeline: 104px; }
   #masthead .title { font-size: 21px; }
   #tagline { font-size: 11px; max-width: none; }
+  #masthead::before { content: ""; position: fixed; inset: 0 0 auto; height: 190px; z-index: -1; background: linear-gradient(rgba(0, 0, 0, .82) 50%, rgba(0, 0, 0, 0)); } /* keeps the title legible when the galaxy slides up behind it */
   #finder { top: calc(var(--pad) + 64px); width: auto; left: var(--pad); }
   #developer, #commit, #tour, .touring #commit { top: auto; left: var(--pad); right: var(--pad); bottom: calc(var(--timeline) + 10px); width: auto; max-height: 44vh; overflow: auto; }
   body:has(#commit:not([hidden])) #developer, body:has(#commit:not([hidden])) #tour { display: none; }
@@ -169,6 +170,8 @@ kbd { font: inherit; border: 1px solid var(--rule); padding: 0 5px 1px; }
   #dev-name { font-size: 28px; }
   #tour-title { font-size: 25px; }
   #tour-body { font-size: 16px; }
+  .plate .actions { position: sticky; bottom: -20px; margin: 12px -20px -20px; padding: 10px 20px 14px; background: #05060d; gap: 6px; } /* a long caption scrolls; its buttons stay put */
+  .plate .actions button, .plate .actions a { font-size: 11px; padding-inline: 9px; }
   #legend-keys { display: none; }
   #legend { bottom: calc(var(--timeline) + 10px); left: var(--pad); }
   .switches { max-width: none; }

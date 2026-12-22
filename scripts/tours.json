@@ -30,6 +30,13 @@
     "body": "The first commit to put a file under rust/: {added} lines of C helpers, released in 6.1. After three decades of C and assembly the kernel has a second language, and a new arm begins to form at the rim."
   },
   {
+    "id": "bcachefs",
+    "title": "Seven years arrive in one hour",
+    "hash": "1c6fdbd8f246",
+    "body": "bcachefs grew up outside the kernel tree. When it was merged for 6.7, its history was replayed onto the tree in one go: 2,763 commits written between July 2016 and October 2023, all committed within a single hour on 22 October 2023. Sharing one moment, they share one radius, and pile into this knot of light. The filesystem was removed from the tree again in September 2025. Its stars remain.",
+    "linger": 3600
+  },
+  {
     "id": "today",
     "title": "The rim",
     "head": true,
