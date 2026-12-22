@@ -18,8 +18,8 @@ export async function fetchBytes(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   let buf = await res.arrayBuffer();
-  const head = new Uint8Array(buf, 0, 2);
-  if (head[0] === 0x1f && head[1] === 0x8b) { // still gzipped: a plain static server did not decode it
+  const head = new Uint8Array(buf, 0, 3);
+  if (head[0] === 0x1f && head[1] === 0x8b && head[2] === 8) { // still gzipped: a plain static server did not decode it
     const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
     buf = await new Response(stream).arrayBuffer();
   }
@@ -142,7 +142,7 @@ export class Galaxy {
 
   // Streams the year chunks in order; onChunk(first, count) fires as each range becomes drawable.
   async load(onChunk) {
-    const pending = this.index.years.map((y) => fetchBytes(`${this.base}/${y.y}.bin.gz`));
+    const pending = this.index.years.map((y) => fetchBytes(`${this.base}/${y.y}.bin.gz?v=${this.index.stats.build}`));
     for (const [k, y] of this.index.years.entries()) {
       const buf = await pending[k];
       const n = new Uint32Array(buf, 0, 1)[0];
@@ -178,7 +178,7 @@ export class Galaxy {
     const years = this.index.years;
     let k = years.length - 1;
     while (years[k].first > i) k--;
-    if (!this.details.has(k)) this.details.set(k, fetchBytes(`${this.base}/${years[k].y}.detail.gz`));
+    if (!this.details.has(k)) this.details.set(k, fetchBytes(`${this.base}/${years[k].y}.detail.gz?v=${this.index.stats.build}`));
     const buf = await this.details.get(k);
     const n = years[k].n, j = i - years[k].first;
     const hex = Array.from(new Uint8Array(buf, 4 + 8 * j, 8), (b) => b.toString(16).padStart(2, '0')).join('');

@@ -1,3 +1,5 @@
 site/data
+dist/
 __pycache__/
 .DS_Store
+reel/

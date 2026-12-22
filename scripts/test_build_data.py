@@ -139,6 +139,7 @@ class EndToEnd(unittest.TestCase):
             s = index["stats"]
             self.assertEqual((s["commits"], s["merges"], s["authors"]), (6, 1, 1))
             self.assertEqual((s["features"], s["fixes"], s["reverts"]), (2, 1, 0))
+            self.assertRegex(s["build"], r"^[0-9a-f]{12}$")
             self.assertEqual([r["v"] for r in index["releases"]], ["v3.0"])  # -rc tags are not releases
             self.assertTrue(index["releases"][0]["major"])
             self.assertEqual(index["tours"][0]["body"], "4 files, 6 lines")  # includes .mailmap

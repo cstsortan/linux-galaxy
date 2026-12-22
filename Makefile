@@ -21,4 +21,14 @@ data:
 test:
 	python3 scripts/test_build_data.py
 
-.PHONY: run data test
+# A static copy of the site with its dataset, ready for `wrangler pages deploy dist`.
+# It mirrors site/ (a file that left site/ leaves dist/ too) and follows the data symlink.
+# Cloudflare Pages takes files up to 25 MiB each and 20,000 files on the free plan.
+dist: site/data
+	rsync -a --copy-links --delete --exclude .DS_Store site/ dist/
+	@big="$$(find dist -type f -size +25600k)"; n=$$(find dist -type f | wc -l | tr -d ' '); \
+	if [ -n "$$big" ]; then echo "over 25 MiB, too large for Cloudflare Pages:"; echo "$$big"; exit 1; fi; \
+	if [ $$n -gt 20000 ]; then echo "$$n files, over the Cloudflare Pages limit of 20,000"; exit 1; fi; \
+	echo "dist/ is ready: $$n files, $$(du -sh dist | cut -f1), largest $$(ls -S dist/data | head -1). Deploy with: wrangler pages deploy dist"
+
+.PHONY: run data test dist

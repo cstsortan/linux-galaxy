@@ -32,6 +32,7 @@ symlink.
 | `make` | Build the dataset if it is missing, then serve the site |
 | `make data` | Fetch the newest kernel history and rebuild the dataset |
 | `make test` | Run the preprocessing tests (7 tests, under 2 seconds, no kernel clone needed) |
+| `make dist` | Write a static copy of the site and its dataset into `dist/`, ready to deploy |
 | `make PORT=9000` | Serve on another port |
 | `make CACHE=/some/dir` | Keep the clone and the dataset somewhere else |
 
@@ -41,6 +42,35 @@ nothing to install and no build step for the site: it is plain HTML, CSS and ES 
 
 The site is static. `scripts/serve.py` is only a file server (it adds `Cache-Control: no-cache` so a
 rebuilt dataset is picked up); any static host works.
+
+## Deploy it
+
+```sh
+make dist
+```
+
+writes a complete copy of the site with its dataset into `dist/` (gitignored): 61 files, 53.7 MB,
+the largest 3.3 MB. Any static host can serve that folder as it is. On Cloudflare Pages:
+
+```sh
+wrangler pages deploy dist
+```
+
+- **Limits.** Pages takes files of up to 25 MiB and 20,000 files per site on the free plan.
+  `make dist` checks both and stops if either is exceeded.
+- **The `.gz` files need no special headers.** The page fetches a year chunk as an ordinary file,
+  recognises gzip by its first bytes and unpacks it with `DecompressionStream`. A host that sends
+  `Content-Encoding: gzip` for those files works too: the browser has then unpacked them already,
+  and the page uses the bytes as they are.
+- **Caching.** `site/_headers` (read by Cloudflare Pages, ignored by other hosts) lets browsers keep
+  the year chunks and the fonts for a year. That is safe for the chunks because each is requested as
+  `2019.bin.gz?v=<build>`, and the build id in `index.json` is a hash of every chunk, so a rebuilt
+  dataset has new addresses. `index.json` and `authors.json` are checked for changes on every visit.
+
+Checked by serving `dist/` three ways and loading the page in Chrome: with `python3 -m http.server`
+(no `Content-Encoding`), with a server that adds `Content-Encoding: gzip` to the `.gz` files, and
+with `wrangler pages dev dist` (4.177.0), which applies `_headers`. All 1,519,961 stars loaded each
+time and a commit's details opened. It has not been checked on a live Pages deployment.
 
 ## What you are looking at
 
@@ -148,7 +178,7 @@ the one branch, outside the repository.
 
 | File | Size | Contents |
 | --- | ---: | --- |
-| `index.json` | 48 KB | totals, arms, 922 directories, releases, tour stops, commits per month |
+| `index.json` | 48 KB | totals, a build id, arms, 922 directories, releases, tour stops, commits per month |
 | `authors.json` | 658 KB | names, by commit count |
 | `2005.bin.gz` ... `2026.bin.gz` | 6.3 MB in all | per star: timestamp, author, directory, size, kind. 10 bytes each before gzip |
 | `2005.detail.gz` ... `2026.detail.gz` | 46.4 MB in all | hashes, exact line counts, subjects. Loaded one year at a time, only when you inspect a star from that year |
@@ -201,8 +231,12 @@ scripts/test_build_data.py  tests, including an end-to-end run on a throwaway re
 scripts/tours.json          the tour stops
 scripts/serve.py            static file server
 site/                       the site (index.html, style.css, js/, fonts/)
+site/_headers               cache rules for Cloudflare Pages
 docs/                       screenshots
+LICENSE                     MIT
 ```
 
-Fonts are Old Standard TT and Commit Mono, both under the SIL Open Font License; the licence texts
-are in `site/fonts/`.
+## Licence
+
+The code is under the MIT License; see [`LICENSE`](LICENSE). The fonts are Old Standard TT and
+Commit Mono, both under the SIL Open Font License; their licence texts are in `site/fonts/`.

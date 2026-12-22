@@ -10,6 +10,7 @@ a subject line is scrubbed before it is written.
 """
 import argparse
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -269,10 +270,12 @@ def build(repo, out, jobs=None, rev="HEAD", tours_file=HERE / "tours.json", log=
     for r in records:
         by_year[time.gmtime(r[0]).tm_year].append(r)
     years, first, total_bytes = [], 0, 0
+    digest = hashlib.sha256()  # names this build of the chunks, so a browser can cache them for good
     for year in sorted(by_year):
         rows = by_year[year]
-        total_bytes += write_gz(out / f"{year}.bin.gz", encode_main(rows, author_id, dir_id))
-        total_bytes += write_gz(out / f"{year}.detail.gz", encode_detail(rows))
+        for name, data in ((f"{year}.bin.gz", encode_main(rows, author_id, dir_id)), (f"{year}.detail.gz", encode_detail(rows))):
+            digest.update(data)
+            total_bytes += write_gz(out / name, data)
         years.append({"y": year, "n": len(rows), "first": first})
         first += len(rows)
 
@@ -303,7 +306,7 @@ def build(repo, out, jobs=None, rev="HEAD", tours_file=HERE / "tours.json", log=
         "added": sum(r[4] for r in records),
         "removed": sum(r[5] for r in records),
         "features": kinds[KIND_FEATURE], "fixes": kinds[KIND_FIX], "reverts": kinds[KIND_REVERT],
-        "first": t0, "last": t1, "head": shas[0],
+        "first": t0, "last": t1, "head": shas[0], "build": digest.hexdigest()[:12],
     }
     index = {
         "stats": stats,
